@@ -1,0 +1,82 @@
+#usda 1.0
+(
+    "This file describes the USD Semantics schemata for code generation."
+    subLayers = [
+        # Sublayer "parent" user doc to get user doc for inherited properties.
+        @../../usd/userDoc/schemaUserDoc.usda@,
+        # Sublayer domain schema.usda to get proper schema inheritance structure
+        # and property fallback values. User doc is added as overs to schema
+        # class metadata.
+        @../schema.usda@
+    ]
+)
+
+over "GLOBAL" (
+    customData = {
+        string libraryName = "usdSemantics"
+        string userDocTitle = "Semantics"
+    }
+)
+{
+}
+
+over "SemanticsLabelsAPI" (
+    customData = {
+        string userDocBrief = """Use SemanticsLabelsAPI to label a prim with
+what it represents, such as a pin on a globe, in a named taxonomy."""
+        string userDoc = """Use SemanticsLabelsAPI to label a prim with what it
+represents, such as a pin on a globe, in a named taxonomy. Tools can then
+select prims by label instead of by path, for example to hide the pins for
+planned trips.
+
+Apply the schema once for each taxonomy, with the taxonomy's name as the
+instance name, then author the labels on the matching attribute:
+
+```{code-block} usda
+#usda 1.0
+
+def Xform "Paris" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:trip"]
+)
+{
+    token[] semantics:labels:trip = ["visited"]
+}
+```
+
+Taxonomy names are chosen by each pipeline, such as `category` for what an
+object is, `shape` for its shape, and `trip` for whether a place has been
+visited. USD has no list of them, so a pipeline should agree on its names.
+Labels are inherited: a prim's descendants add their own labels to its labels
+rather than replacing them.
+
+See {ref}`usdSemantics_inheritance` for how labels accumulate down the
+hierarchy, and {ref}`usdSemantics_time_varying_labels` for labels that change
+over time.
+"""
+    }
+)
+{
+    token[] __INSTANCE_NAME__ (
+        customData = {
+            string userDocBrief = """The labels authored directly on this prim
+for this instance's taxonomy."""
+            string userDoc = """The labels authored directly on this prim for
+this instance's taxonomy. The full attribute name is
+`semantics:labels:<taxonomy>`, so applying `SemanticsLabelsAPI:category` gives
+`semantics:labels:category`.
+
+The fallback value is an empty array. Each label is a token and may contain
+spaces, such as `"map pin"`. All labels in the array are weighted
+equally, and their order has no meaning. To express a hierarchy of labels,
+list every level, for example `["pushpin", "pin", "marker"]`. The attribute
+may be time sampled to describe a state that changes over a shot.
+
+Note that this attribute holds only this prim's own labels. Labels authored
+on ancestors for the same taxonomy are inherited and added to these. A
+consumer that needs every label that applies to the prim should call
+`UsdSemanticsLabelsQuery::ComputeUniqueInheritedLabels` instead of reading
+this attribute.
+"""
+        }
+    )
+}

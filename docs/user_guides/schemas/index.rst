@@ -18,4 +18,5 @@ Schema Domains
    usdPhysics/usdPhysics_toc
    usdProc/usdProc_toc
    usdRi/usdRi_toc
+   usdSemantics/usdSemantics_toc
    usdShade/usdShade_toc

@@ -440,7 +440,9 @@ def _ProcessSchemaDocs(schemaFile):
                             else:
                                 isFirstToken = False
                             tokenArrayString += '"{0}"'.format(token)
-                        tokenArrayString += " ]"      
+                        tokenArrayString += " ]"
+                        if len(propDefault) == 0:
+                            tokenArrayString = "[]"
                         propDefault = tokenArrayString
                 else:
                     propDefault = None
